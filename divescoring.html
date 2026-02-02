@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diving Scores</title>
+
+<style>
+body {
+    font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+    margin: 15px;
+}
+input, button, select {
+    font-size: 16px;
+    padding: 8px;
+    margin: 6px 0;
+    width: 100%;
+}
+.dive {
+    border-bottom: 1px solid #ccc;
+    padding: 8px 0;
+}
+.total {
+    font-size: 22px;
+    font-weight: bold;
+    margin-top: 12px;
+}
+label {
+    font-weight: 600;
+}
+</style>
+</head>
+
+<body>
+
+<h2>Diving Scores</h2>
+
+<label>Meet Type</label>
+<select id="meetType">
+    <option value="6">6 Dive Meet</option>
+    <option value="11">11 Dive Meet</option>
+</select>
+
+<label>Number of Judges</label>
+<select id="judgeCount" onchange="renderJudges()">
+    <option value="3">3 Judges</option>
+    <option value="5" selected>5 Judges</option>
+    <option value="7">7 Judges</option>
+</select>
+
+<hr>
+
+<input id="diveNumber" placeholder="Dive Number (101B)">
+<input id="dd" placeholder="Degree of Difficulty" type="number" step="0.1">
+
+<h4>Judge Scores</h4>
+<div id="judgeInputs"></div>
+
+<button onclick="addDive()">Add Dive</button>
+
+<hr>
+
+<div id="dives"></div>
+
+<div class="total">
+Total Score: <span id="total">0.00</span>
+</div>
+
+<script>
+let dives = [];
+
+function renderJudges() {
+    const count = parseInt(document.getElementById("judgeCount").value);
+    const container = document.getElementById("judgeInputs");
+    container.innerHTML = "";
+
+    for (let i = 1; i <= count; i++) {
+        const input = document.createElement("input");
+        input.type = "number";
+        input.step = "0.5";
+        input.placeholder = `Judge ${i}`;
+        input.className = "judge";
+        container.appendChild(input);
+    }
+}
+
+// Initial render
+renderJudges();
+
+function addDive() {
+    const maxDives = parseInt(document.getElementById("meetType").value);
+    if (dives.length >= maxDives) return;
+
+    const dd = parseFloat(document.getElementById("dd").value);
+    const judges = [...document.querySelectorAll(".judge")]
+        .map(j => parseFloat(j.value))
+        .filter(n => !isNaN(n));
+
+    if (judges.length < 3 || isNaN(dd)) return;
+
+    judges.sort((a, b) => a - b);
+    judges.shift(); // drop lowest
+    judges.pop();   // drop highest
+
+    const score = judges.reduce((a, b) => a + b, 0) * dd;
+
+    dives.push(score);
+    updateUI();
+
+    document.
